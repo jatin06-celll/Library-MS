@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+.env.example
+*.zip
+package.json
+package-lock.json
