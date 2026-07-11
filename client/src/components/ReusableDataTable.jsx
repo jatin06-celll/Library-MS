@@ -1,5 +1,6 @@
 import './ReusableDataTable.css';
 
+// reusable table component - saare pages mein data dikhane ke liye ek hi table use hota hai
 export default function ReusableDataTable({ columns, data, emptyMessage = 'No data found', renderRow }) {
     return (
         <div className="data-table-container">

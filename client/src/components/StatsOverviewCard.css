@@ -1,5 +1,5 @@
 .stat-card {
-    background: var(--bg-card);
+    background: rgba(17, 24, 39, 0.55);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     padding: 20px;
@@ -9,6 +9,8 @@
     transition: all var(--transition-normal);
     position: relative;
     overflow: hidden;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .stat-card::before {
@@ -23,17 +25,17 @@
 }
 
 .stat-card:hover {
-    background: var(--bg-card-hover);
+    background: rgba(30, 41, 59, 0.65);
     border-color: var(--border-hover);
     transform: translateY(-2px);
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 0 20px rgba(212, 160, 83, 0.08);
 }
 
 .stat-card:hover::before {
     opacity: 1;
 }
 
-.stat-card__icon {
+/* .stat-card__icon {
     font-size: 28px;
     width: 48px;
     height: 48px;
@@ -42,7 +44,7 @@
     justify-content: center;
     border-radius: var(--radius-sm);
     flex-shrink: 0;
-}
+} */
 
 .stat-card__info {
     flex: 1;
@@ -64,23 +66,27 @@
     letter-spacing: -0.5px;
 }
 
+/* Color variants — starry blue
+.stat-card--blue .stat-card__icon { background: rgba(56, 189, 248, 0.12); }
+.stat-card--blue .stat-card__value { color: #38bdf8; }
+.stat-card--blue::before { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
 
-.stat-card--blue .stat-card__icon { background: rgba(59, 130, 246, 0.12); }
-.stat-card--blue .stat-card__value { color: #60a5fa; }
-.stat-card--blue::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+/* Emerald green */
+/* .stat-card--green .stat-card__icon { background: rgba(52, 211, 153, 0.12); }
+.stat-card--green .stat-card__value { color: #34d399; }
+.stat-card--green::before { background: linear-gradient(90deg, #10b981, #34d399); } */
 
-.stat-card--green .stat-card__icon { background: rgba(34, 197, 94, 0.12); }
-.stat-card--green .stat-card__value { color: #4ade80; }
-.stat-card--green::before { background: linear-gradient(90deg, #22c55e, #4ade80); }
+/* Warm amber */
+/* .stat-card--orange .stat-card__icon { background: rgba(212, 160, 83, 0.15); }
+.stat-card--orange .stat-card__value { color: #e8b86d; }
+.stat-card--orange::before { background: linear-gradient(90deg, #c2893a, #e8b86d); } */
 
-.stat-card--orange .stat-card__icon { background: rgba(245, 158, 11, 0.12); }
-.stat-card--orange .stat-card__value { color: #fbbf24; }
-.stat-card--orange::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+/* Rose red */
+/* .stat-card--red .stat-card__icon { background: rgba(251, 113, 133, 0.12); }
+.stat-card--red .stat-card__value { color: #fb7185; }
+.stat-card--red::before { background: linear-gradient(90deg, #f43f5e, #fb7185); } */
 
-.stat-card--red .stat-card__icon { background: rgba(239, 68, 68, 0.12); }
-.stat-card--red .stat-card__value { color: #f87171; }
-.stat-card--red::before { background: linear-gradient(90deg, #ef4444, #f87171); }
-
-.stat-card--purple .stat-card__icon { background: rgba(139, 92, 246, 0.12); }
+/* Deep violet */
+/* .stat-card--purple .stat-card__icon { background: rgba(167, 139, 250, 0.12); }
 .stat-card--purple .stat-card__value { color: #a78bfa; }
-.stat-card--purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.stat-card--purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); } */

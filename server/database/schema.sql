@@ -1,60 +1,86 @@
 -- ============================================================
--- Library Management System - Database Schema
+-- Library Management System - Database Schema (PostgreSQL)
 -- Database: LBMs
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS LBMs;
-USE LBMs;
+-- Run separately: CREATE DATABASE "LBMs";
+-- Then connect to it: \c LBMs
+
+-- ============================================================
+-- CUSTOM TYPES & HELPER FUNCTION
+-- ============================================================
+
+-- Helper function for auto-updating updated_at columns
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
 -- ============================================================
 -- 1. CATEGORIES TABLE
 -- Stores book categories/genres
 -- ============================================================
 CREATE TABLE IF NOT EXISTS categories (
-    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     description TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TRIGGER trg_categories_updated_at
+    BEFORE UPDATE ON categories
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 2. AUTHORS TABLE
 -- Stores author information
 -- ============================================================
 CREATE TABLE IF NOT EXISTS authors (
-    author_id INT AUTO_INCREMENT PRIMARY KEY,
+    author_id SERIAL PRIMARY KEY,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
     bio TEXT,
     birth_year INT,
     nationality VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_author_name (last_name, first_name)
-) ENGINE=InnoDB;
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_author_name ON authors (last_name, first_name);
+
+CREATE TRIGGER trg_authors_updated_at
+    BEFORE UPDATE ON authors
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 3. PUBLISHERS TABLE
 -- Stores publisher information
 -- ============================================================
 CREATE TABLE IF NOT EXISTS publishers (
-    publisher_id INT AUTO_INCREMENT PRIMARY KEY,
+    publisher_id SERIAL PRIMARY KEY,
     name VARCHAR(200) NOT NULL UNIQUE,
     address TEXT,
     phone VARCHAR(20),
     email VARCHAR(100),
     website VARCHAR(200),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TRIGGER trg_publishers_updated_at
+    BEFORE UPDATE ON publishers
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 4. BOOKS TABLE
 -- Core table storing all book records
 -- ============================================================
 CREATE TABLE IF NOT EXISTS books (
-    book_id INT AUTO_INCREMENT PRIMARY KEY,
+    book_id SERIAL PRIMARY KEY,
     isbn VARCHAR(20) NOT NULL UNIQUE,
     title VARCHAR(300) NOT NULL,
     author_id INT,
@@ -67,135 +93,159 @@ CREATE TABLE IF NOT EXISTS books (
     total_copies INT NOT NULL DEFAULT 1,
     available_copies INT NOT NULL DEFAULT 1,
     shelf_location VARCHAR(50),
-    status ENUM('available', 'unavailable') DEFAULT 'available',
+    status VARCHAR(20) DEFAULT 'available' CHECK (status IN ('available', 'unavailable')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (author_id) REFERENCES authors(author_id) ON DELETE SET NULL ON UPDATE CASCADE,
     FOREIGN KEY (publisher_id) REFERENCES publishers(publisher_id) ON DELETE SET NULL ON UPDATE CASCADE,
-    FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE SET NULL ON UPDATE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE SET NULL ON UPDATE CASCADE
+);
 
-    INDEX idx_title (title),
-    INDEX idx_isbn (isbn),
-    INDEX idx_status (status),
-    INDEX idx_category (category_id),
-    INDEX idx_author (author_id)
-) ENGINE=InnoDB;
+CREATE INDEX idx_title ON books (title);
+CREATE INDEX idx_isbn ON books (isbn);
+CREATE INDEX idx_status ON books (status);
+CREATE INDEX idx_category ON books (category_id);
+CREATE INDEX idx_author ON books (author_id);
+
+CREATE TRIGGER trg_books_updated_at
+    BEFORE UPDATE ON books
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 5. MEMBERS TABLE
 -- Library members/patrons
 -- ============================================================
 CREATE TABLE IF NOT EXISTS members (
-    member_id INT AUTO_INCREMENT PRIMARY KEY,
+    member_id SERIAL PRIMARY KEY,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     phone VARCHAR(20),
     address TEXT,
-    membership_type ENUM('standard', 'premium', 'student') DEFAULT 'standard',
-    membership_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    membership_type VARCHAR(20) DEFAULT 'standard' CHECK (membership_type IN ('standard', 'premium', 'student')),
+    membership_date DATE NOT NULL DEFAULT CURRENT_DATE,
     expiry_date DATE,
     max_books_allowed INT DEFAULT 5,
-    status ENUM('active', 'inactive', 'suspended') DEFAULT 'active',
+    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'suspended')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-    INDEX idx_member_name (last_name, first_name),
-    INDEX idx_member_email (email),
-    INDEX idx_member_status (status)
-) ENGINE=InnoDB;
+CREATE INDEX idx_member_name ON members (last_name, first_name);
+CREATE INDEX idx_member_email ON members (email);
+CREATE INDEX idx_member_status ON members (status);
+
+CREATE TRIGGER trg_members_updated_at
+    BEFORE UPDATE ON members
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 6. STAFF TABLE
 -- Library staff/employees
 -- ============================================================
 CREATE TABLE IF NOT EXISTS staff (
-    staff_id INT AUTO_INCREMENT PRIMARY KEY,
+    staff_id SERIAL PRIMARY KEY,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     phone VARCHAR(20),
-    role ENUM('librarian', 'assistant', 'admin') DEFAULT 'assistant',
-    hire_date DATE NOT NULL DEFAULT (CURRENT_DATE),
-    status ENUM('active', 'inactive') DEFAULT 'active',
+    role VARCHAR(20) DEFAULT 'assistant' CHECK (role IN ('librarian', 'assistant', 'admin')),
+    hire_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TRIGGER trg_staff_updated_at
+    BEFORE UPDATE ON staff
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 7. TRANSACTIONS TABLE (Book Issue/Return)
 -- Tracks all book borrowing and returning
 -- ============================================================
 CREATE TABLE IF NOT EXISTS transactions (
-    transaction_id INT AUTO_INCREMENT PRIMARY KEY,
+    transaction_id SERIAL PRIMARY KEY,
     book_id INT NOT NULL,
     member_id INT NOT NULL,
     staff_id INT,
-    issue_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
     due_date DATE NOT NULL,
     return_date DATE,
-    status ENUM('issued', 'returned', 'overdue', 'lost') DEFAULT 'issued',
+    status VARCHAR(20) DEFAULT 'issued' CHECK (status IN ('issued', 'returned', 'overdue', 'lost')),
     fine_amount DECIMAL(10,2) DEFAULT 0.00,
     fine_paid BOOLEAN DEFAULT FALSE,
     remarks TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (book_id) REFERENCES books(book_id) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (member_id) REFERENCES members(member_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (staff_id) REFERENCES staff(staff_id) ON DELETE SET NULL ON UPDATE CASCADE,
+    FOREIGN KEY (staff_id) REFERENCES staff(staff_id) ON DELETE SET NULL ON UPDATE CASCADE
+);
 
-    INDEX idx_transaction_book (book_id),
-    INDEX idx_transaction_member (member_id),
-    INDEX idx_transaction_status (status),
-    INDEX idx_transaction_dates (issue_date, due_date, return_date)
-) ENGINE=InnoDB;
+CREATE INDEX idx_transaction_book ON transactions (book_id);
+CREATE INDEX idx_transaction_member ON transactions (member_id);
+CREATE INDEX idx_transaction_status ON transactions (status);
+CREATE INDEX idx_transaction_dates ON transactions (issue_date, due_date, return_date);
+
+CREATE TRIGGER trg_transactions_updated_at
+    BEFORE UPDATE ON transactions
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 8. FINES TABLE
 -- Detailed fine tracking
 -- ============================================================
 CREATE TABLE IF NOT EXISTS fines (
-    fine_id INT AUTO_INCREMENT PRIMARY KEY,
+    fine_id SERIAL PRIMARY KEY,
     transaction_id INT NOT NULL,
     member_id INT NOT NULL,
     fine_amount DECIMAL(10,2) NOT NULL,
-    fine_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    fine_date DATE NOT NULL DEFAULT CURRENT_DATE,
     paid_date DATE,
-    payment_status ENUM('pending', 'paid', 'waived') DEFAULT 'pending',
+    payment_status VARCHAR(20) DEFAULT 'pending' CHECK (payment_status IN ('pending', 'paid', 'waived')),
     reason VARCHAR(200),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (transaction_id) REFERENCES transactions(transaction_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (member_id) REFERENCES members(member_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (member_id) REFERENCES members(member_id) ON DELETE CASCADE ON UPDATE CASCADE
+);
 
-    INDEX idx_fine_member (member_id),
-    INDEX idx_fine_status (payment_status)
-) ENGINE=InnoDB;
+CREATE INDEX idx_fine_member ON fines (member_id);
+CREATE INDEX idx_fine_status ON fines (payment_status);
+
+CREATE TRIGGER trg_fines_updated_at
+    BEFORE UPDATE ON fines
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 9. RESERVATIONS TABLE
 -- Book reservation/hold system
 -- ============================================================
 CREATE TABLE IF NOT EXISTS reservations (
-    reservation_id INT AUTO_INCREMENT PRIMARY KEY,
+    reservation_id SERIAL PRIMARY KEY,
     book_id INT NOT NULL,
     member_id INT NOT NULL,
-    reservation_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    reservation_date DATE NOT NULL DEFAULT CURRENT_DATE,
     expiry_date DATE,
-    status ENUM('active', 'fulfilled', 'cancelled', 'expired') DEFAULT 'active',
+    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'fulfilled', 'cancelled', 'expired')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (book_id) REFERENCES books(book_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (member_id) REFERENCES members(member_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (member_id) REFERENCES members(member_id) ON DELETE CASCADE ON UPDATE CASCADE
+);
 
-    INDEX idx_reservation_book (book_id),
-    INDEX idx_reservation_member (member_id),
-    INDEX idx_reservation_status (status)
-) ENGINE=InnoDB;
+CREATE INDEX idx_reservation_book ON reservations (book_id);
+CREATE INDEX idx_reservation_member ON reservations (member_id);
+CREATE INDEX idx_reservation_status ON reservations (status);
+
+CREATE TRIGGER trg_reservations_updated_at
+    BEFORE UPDATE ON reservations
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================
 -- 10. BOOK_AUTHORS TABLE (Many-to-Many)
@@ -208,7 +258,7 @@ CREATE TABLE IF NOT EXISTS book_authors (
 
     FOREIGN KEY (book_id) REFERENCES books(book_id) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (author_id) REFERENCES authors(author_id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB;
+);
 
 -- ============================================================
 -- VIEWS
@@ -224,7 +274,7 @@ SELECT
     m.email AS member_email,
     t.issue_date,
     t.due_date,
-    DATEDIFF(CURRENT_DATE, t.due_date) AS days_overdue,
+    (CURRENT_DATE - t.due_date) AS days_overdue,
     t.status
 FROM transactions t
 JOIN books b ON t.book_id = b.book_id
@@ -279,8 +329,8 @@ SELECT
     m.email,
     t.issue_date,
     t.due_date,
-    DATEDIFF(CURRENT_DATE, t.due_date) AS days_overdue,
-    DATEDIFF(CURRENT_DATE, t.due_date) * 2.00 AS estimated_fine
+    (CURRENT_DATE - t.due_date) AS days_overdue,
+    ((CURRENT_DATE - t.due_date) * 2.00) AS estimated_fine
 FROM transactions t
 JOIN books b ON t.book_id = b.book_id
 JOIN members m ON t.member_id = m.member_id
@@ -297,95 +347,97 @@ SELECT
     SUM(CASE WHEN f.payment_status = 'pending' THEN f.fine_amount ELSE 0 END) AS total_pending
 FROM members m
 LEFT JOIN fines f ON m.member_id = f.member_id
-GROUP BY m.member_id, member_name;
+GROUP BY m.member_id, m.first_name, m.last_name;
 
 -- ============================================================
--- STORED PROCEDURES
+-- FUNCTIONS (replacing MySQL stored procedures)
 -- ============================================================
 
--- Procedure: Issue a book
-DELIMITER //
-CREATE PROCEDURE sp_issue_book(
-    IN p_book_id INT,
-    IN p_member_id INT,
-    IN p_staff_id INT,
-    IN p_due_days INT
+-- Function: Issue a book
+CREATE OR REPLACE FUNCTION sp_issue_book(
+    p_book_id INT,
+    p_member_id INT,
+    p_staff_id INT,
+    p_due_days INT
 )
+RETURNS TABLE(transaction_id INT, message TEXT) AS $$
+DECLARE
+    v_available INT;
+    v_member_status VARCHAR(20);
+    v_current_borrowed INT;
+    v_max_allowed INT;
+    v_transaction_id INT;
 BEGIN
-    DECLARE v_available INT;
-    DECLARE v_member_status VARCHAR(20);
-    DECLARE v_current_borrowed INT;
-    DECLARE v_max_allowed INT;
-
     -- Check book availability
-    SELECT available_copies INTO v_available FROM books WHERE book_id = p_book_id;
+    SELECT available_copies INTO v_available FROM books WHERE books.book_id = p_book_id;
     IF v_available IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book not found';
+        RAISE EXCEPTION 'Book not found';
     END IF;
     IF v_available <= 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'No copies available for this book';
+        RAISE EXCEPTION 'No copies available for this book';
     END IF;
 
     -- Check member status
-    SELECT status, max_books_allowed INTO v_member_status, v_max_allowed
-    FROM members WHERE member_id = p_member_id;
+    SELECT members.status, members.max_books_allowed INTO v_member_status, v_max_allowed
+    FROM members WHERE members.member_id = p_member_id;
     IF v_member_status IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Member not found';
+        RAISE EXCEPTION 'Member not found';
     END IF;
     IF v_member_status != 'active' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Member account is not active';
+        RAISE EXCEPTION 'Member account is not active';
     END IF;
 
     -- Check borrowing limit
     SELECT COUNT(*) INTO v_current_borrowed
-    FROM transactions WHERE member_id = p_member_id AND status = 'issued';
+    FROM transactions WHERE transactions.member_id = p_member_id AND transactions.status = 'issued';
     IF v_current_borrowed >= v_max_allowed THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Member has reached maximum borrowing limit';
+        RAISE EXCEPTION 'Member has reached maximum borrowing limit';
     END IF;
 
     -- Issue the book
     INSERT INTO transactions (book_id, member_id, staff_id, issue_date, due_date, status)
-    VALUES (p_book_id, p_member_id, p_staff_id, CURRENT_DATE, DATE_ADD(CURRENT_DATE, INTERVAL p_due_days DAY), 'issued');
+    VALUES (p_book_id, p_member_id, p_staff_id, CURRENT_DATE, CURRENT_DATE + (p_due_days || ' days')::INTERVAL, 'issued')
+    RETURNING transactions.transaction_id INTO v_transaction_id;
 
     -- Update book available copies
-    UPDATE books SET available_copies = available_copies - 1,
-           status = IF(available_copies - 1 = 0, 'unavailable', 'available')
-    WHERE book_id = p_book_id;
+    UPDATE books SET available_copies = books.available_copies - 1,
+           status = CASE WHEN books.available_copies - 1 = 0 THEN 'unavailable' ELSE 'available' END
+    WHERE books.book_id = p_book_id;
 
-    SELECT LAST_INSERT_ID() AS transaction_id, 'Book issued successfully' AS message;
-END //
-DELIMITER ;
+    RETURN QUERY SELECT v_transaction_id, 'Book issued successfully'::TEXT;
+END;
+$$ LANGUAGE plpgsql;
 
--- Procedure: Return a book
-DELIMITER //
-CREATE PROCEDURE sp_return_book(
-    IN p_transaction_id INT,
-    IN p_fine_per_day DECIMAL(10,2)
+-- Function: Return a book
+CREATE OR REPLACE FUNCTION sp_return_book(
+    p_transaction_id INT,
+    p_fine_per_day DECIMAL(10,2)
 )
+RETURNS TABLE(ret_transaction_id INT, fine_amount DECIMAL(10,2), days_overdue INT, message TEXT) AS $$
+DECLARE
+    v_book_id INT;
+    v_member_id INT;
+    v_due_date DATE;
+    v_days_overdue INT;
+    v_fine DECIMAL(10,2) DEFAULT 0.00;
+    v_status VARCHAR(20);
 BEGIN
-    DECLARE v_book_id INT;
-    DECLARE v_member_id INT;
-    DECLARE v_due_date DATE;
-    DECLARE v_days_overdue INT;
-    DECLARE v_fine DECIMAL(10,2) DEFAULT 0.00;
-    DECLARE v_status VARCHAR(20);
-
     -- Get transaction details
-    SELECT book_id, member_id, due_date, status
+    SELECT t.book_id, t.member_id, t.due_date, t.status
     INTO v_book_id, v_member_id, v_due_date, v_status
-    FROM transactions WHERE transaction_id = p_transaction_id;
+    FROM transactions t WHERE t.transaction_id = p_transaction_id;
 
     IF v_book_id IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Transaction not found';
+        RAISE EXCEPTION 'Transaction not found';
     END IF;
     IF v_status = 'returned' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book already returned';
+        RAISE EXCEPTION 'Book already returned';
     END IF;
 
     -- Calculate fine
-    SET v_days_overdue = DATEDIFF(CURRENT_DATE, v_due_date);
+    v_days_overdue := CURRENT_DATE - v_due_date;
     IF v_days_overdue > 0 THEN
-        SET v_fine = v_days_overdue * p_fine_per_day;
+        v_fine := v_days_overdue * p_fine_per_day;
 
         -- Insert fine record
         INSERT INTO fines (transaction_id, member_id, fine_amount, fine_date, reason)
@@ -396,48 +448,54 @@ BEGIN
     -- Update transaction
     UPDATE transactions
     SET return_date = CURRENT_DATE, status = 'returned', fine_amount = v_fine
-    WHERE transaction_id = p_transaction_id;
+    WHERE transactions.transaction_id = p_transaction_id;
 
     -- Update book available copies
-    UPDATE books SET available_copies = available_copies + 1, status = 'available'
-    WHERE book_id = v_book_id;
+    UPDATE books SET available_copies = books.available_copies + 1, status = 'available'
+    WHERE books.book_id = v_book_id;
 
-    SELECT p_transaction_id AS transaction_id, v_fine AS fine_amount,
-           v_days_overdue AS days_overdue, 'Book returned successfully' AS message;
-END //
-DELIMITER ;
+    RETURN QUERY SELECT p_transaction_id, v_fine, v_days_overdue, 'Book returned successfully'::TEXT;
+END;
+$$ LANGUAGE plpgsql;
 
--- Procedure: Update overdue statuses
-DELIMITER //
-CREATE PROCEDURE sp_update_overdue()
+-- Function: Update overdue statuses
+CREATE OR REPLACE FUNCTION sp_update_overdue()
+RETURNS TABLE(updated_count BIGINT, message TEXT) AS $$
+DECLARE
+    v_count BIGINT;
 BEGIN
     UPDATE transactions
     SET status = 'overdue'
     WHERE status = 'issued' AND due_date < CURRENT_DATE;
 
-    SELECT ROW_COUNT() AS updated_count, 'Overdue statuses updated' AS message;
-END //
-DELIMITER ;
+    GET DIAGNOSTICS v_count = ROW_COUNT;
+
+    RETURN QUERY SELECT v_count, 'Overdue statuses updated'::TEXT;
+END;
+$$ LANGUAGE plpgsql;
 
 -- ============================================================
 -- TRIGGERS
 -- ============================================================
 
 -- Trigger: Auto-set expiry date based on membership type
-DELIMITER //
-CREATE TRIGGER trg_set_expiry_date
-BEFORE INSERT ON members
-FOR EACH ROW
+CREATE OR REPLACE FUNCTION trg_set_expiry_date_fn()
+RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.expiry_date IS NULL THEN
-        SET NEW.expiry_date = CASE NEW.membership_type
-            WHEN 'standard' THEN DATE_ADD(NEW.membership_date, INTERVAL 1 YEAR)
-            WHEN 'premium' THEN DATE_ADD(NEW.membership_date, INTERVAL 2 YEAR)
-            WHEN 'student' THEN DATE_ADD(NEW.membership_date, INTERVAL 6 MONTH)
+        NEW.expiry_date := CASE NEW.membership_type
+            WHEN 'standard' THEN NEW.membership_date + INTERVAL '1 year'
+            WHEN 'premium' THEN NEW.membership_date + INTERVAL '2 years'
+            WHEN 'student' THEN NEW.membership_date + INTERVAL '6 months'
         END;
     END IF;
-END //
-DELIMITER ;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_set_expiry_date
+    BEFORE INSERT ON members
+    FOR EACH ROW EXECUTE FUNCTION trg_set_expiry_date_fn();
 
 -- ============================================================
 -- SEED DATA

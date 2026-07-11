@@ -10,6 +10,7 @@ function formatDate(d) {
     return new Date(d).toLocaleDateString('en-IN');
 }
 
+// Transactions page - book issue aur return yahan hota hai
 export default function TransactionTracker() {
     const [transactions, setTransactions] = useState([]);
     const [issueModalOpen, setIssueModalOpen] = useState(false);
@@ -31,6 +32,7 @@ export default function TransactionTracker() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // issue modal kholte waqt available books aur active members fetch karo
     async function openIssueModal() {
         try {
             const [books, members] = await Promise.all([
@@ -44,6 +46,7 @@ export default function TransactionTracker() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // return modal kholte waqt active transactions fetch karo
     async function openReturnModal() {
         try {
             const active = await apiService('/api/transactions/active');
@@ -53,6 +56,7 @@ export default function TransactionTracker() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // book issue karo member ko
     async function handleIssue(e) {
         e.preventDefault();
         try {
@@ -63,6 +67,7 @@ export default function TransactionTracker() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // book return karo - agar late hai toh fine bhi dikhega
     async function handleReturn(e) {
         e.preventDefault();
         try {
@@ -75,6 +80,7 @@ export default function TransactionTracker() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // saari overdue transactions ka status update karo ek click mein
     async function handleUpdateOverdue() {
         try {
             const result = await apiService('/api/transactions/update-overdue', 'POST');
@@ -88,9 +94,9 @@ export default function TransactionTracker() {
             <h1 className="page-title">Transactions</h1>
 
             <div className="search-bar">
-                <button className="btn btn-success" onClick={openIssueModal}>📤 Issue Book</button>
-                <button className="btn btn-warning" onClick={openReturnModal}>📥 Return Book</button>
-                <button className="btn btn-primary" onClick={handleUpdateOverdue}>🔄 Update Overdue</button>
+                <button className="btn btn-success" onClick={openIssueModal}>Issue Book</button>
+                <button className="btn btn-warning" onClick={openReturnModal}>Return Book</button>
+                <button className="btn btn-primary" onClick={handleUpdateOverdue}>Update Overdue</button>
             </div>
 
             <ReusableDataTable
@@ -112,7 +118,7 @@ export default function TransactionTracker() {
                 )}
             />
 
-            
+            {/* Book Issue Modal */}
             <FormModal isOpen={issueModalOpen} onClose={() => setIssueModalOpen(false)} title="Issue Book">
                 <form onSubmit={handleIssue}>
                     <div className="form-group">
@@ -145,7 +151,7 @@ export default function TransactionTracker() {
                 </form>
             </FormModal>
 
-            
+            {/* Book Return Modal */}
             <FormModal isOpen={returnModalOpen} onClose={() => setReturnModalOpen(false)} title="Return Book">
                 <form onSubmit={handleReturn}>
                     <div className="form-group">

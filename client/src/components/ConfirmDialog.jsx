@@ -1,5 +1,6 @@
 import './ConfirmDialog.css';
 
+// confirm dialog - delete ya koi important action se pehle user se poochta hai
 export default function ConfirmDialog({ isOpen, onConfirm, onCancel, message }) {
     if (!isOpen) return null;
 

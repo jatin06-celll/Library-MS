@@ -1,5 +1,6 @@
 import './FormModal.css';
 
+// reusable modal component - form dikhane ke liye use hota hai
 export default function FormModal({ isOpen, onClose, title, children }) {
     if (!isOpen) return null;
 

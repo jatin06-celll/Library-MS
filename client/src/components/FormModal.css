@@ -7,6 +7,7 @@
     height: 100%;
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     z-index: 999;
     justify-content: center;
     align-items: center;
@@ -23,15 +24,17 @@
 }
 
 .modal-container {
-    background: var(--bg-secondary);
+    background: rgba(17, 24, 39, 0.92);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     width: 90%;
     max-width: 520px;
     max-height: 85vh;
     overflow-y: auto;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), var(--shadow-glow);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), var(--shadow-glow);
     animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 
 @keyframes slideUp {
@@ -60,7 +63,7 @@
     width: 32px;
     height: 32px;
     border: none;
-    background: var(--bg-card);
+    background: rgba(255, 255, 255, 0.06);
     color: var(--text-muted);
     border-radius: var(--radius-sm);
     font-size: 14px;

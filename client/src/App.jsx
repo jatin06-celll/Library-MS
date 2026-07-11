@@ -8,10 +8,13 @@ import AuthorRegistry from './pages/AuthorRegistry';
 import CategoryOrganizer from './pages/CategoryOrganizer';
 import PublisherDirectory from './pages/PublisherDirectory';
 import FineManager from './pages/FineManager';
+import AiAssistant from './pages/AiAssistant';
 
+// main App component - sidebar se page switch hota hai
 export default function App() {
     const [activeSection, setActiveSection] = useState('dashboard');
 
+    // konsa page render karna hai woh yahan decide hota hai
     function renderPage() {
         switch (activeSection) {
             case 'dashboard': return <DashboardOverview />;
@@ -22,6 +25,7 @@ export default function App() {
             case 'categories': return <CategoryOrganizer />;
             case 'publishers': return <PublisherDirectory />;
             case 'fines': return <FineManager />;
+            case 'ai': return <AiAssistant />;
             default: return <DashboardOverview />;
         }
     }

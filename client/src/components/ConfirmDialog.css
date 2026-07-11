@@ -6,6 +6,7 @@
     height: 100%;
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     z-index: 1000;
     display: flex;
     justify-content: center;
@@ -14,15 +15,17 @@
 }
 
 .confirm-dialog {
-    background: var(--bg-secondary);
+    background: rgba(17, 24, 39, 0.92);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     padding: 32px;
     text-align: center;
     max-width: 380px;
     width: 90%;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 
 .confirm-icon {

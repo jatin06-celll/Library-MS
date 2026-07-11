@@ -10,6 +10,7 @@ function formatDate(d) {
     return new Date(d).toLocaleDateString('en-IN');
 }
 
+// Fines page - pending fines pay ya waive karo yahan se
 export default function FineManager() {
     const [fines, setFines] = useState([]);
     const [payId, setPayId] = useState(null);
@@ -25,6 +26,7 @@ export default function FineManager() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // fine pay karo
     async function handlePay() {
         try {
             await apiService(`/api/fines/pay/${payId}`, 'PUT');
@@ -34,6 +36,7 @@ export default function FineManager() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // fine maaf karo
     async function handleWaive() {
         try {
             await apiService(`/api/fines/waive/${waiveId}`, 'PUT');

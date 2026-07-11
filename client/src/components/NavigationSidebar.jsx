@@ -1,24 +1,27 @@
 import { useState } from 'react';
 import './NavigationSidebar.css';
 
+// sidebar ke navigation items - yahan se pages switch hote hain
 const navItems = [
-    { key: 'dashboard', icon: '📊', label: 'Dashboard' },
-    { key: 'books', icon: '📖', label: 'Books' },
-    { key: 'members', icon: '👥', label: 'Members' },
-    { key: 'transactions', icon: '🔄', label: 'Transactions' },
-    { key: 'authors', icon: '✍️', label: 'Authors' },
-    { key: 'categories', icon: '📁', label: 'Categories' },
-    { key: 'publishers', icon: '🏢', label: 'Publishers' },
-    { key: 'fines', icon: '💰', label: 'Fines' },
+    { key: 'dashboard', label: 'Dashboard' },
+    { key: 'books', label: 'Books' },
+    { key: 'members', label: 'Members' },
+    { key: 'transactions', label: 'Transactions' },
+    { key: 'authors', label: 'Authors' },
+    { key: 'categories', label: 'Categories' },
+    { key: 'publishers', label: 'Publishers' },
+    { key: 'fines', label: 'Fines' },
+    { key: 'ai', label: 'AI Assistant' },
 ];
 
+// Navigation Sidebar component - left side mein dikhta hai
 export default function NavigationSidebar({ activeSection, onNavigate }) {
     const [hoveredItem, setHoveredItem] = useState(null);
 
     return (
         <aside className="nav-sidebar">
             <div className="nav-sidebar__brand">
-                <span className="nav-sidebar__logo">📚</span>
+                <span className="nav-sidebar__logo">🏛️</span>
                 <span className="nav-sidebar__title">LMS</span>
             </div>
             <nav className="nav-sidebar__menu">
@@ -37,8 +40,8 @@ export default function NavigationSidebar({ activeSection, onNavigate }) {
                 ))}
             </nav>
             <div className="nav-sidebar__footer">
-                <div className="nav-sidebar__footer-text">Library Manager</div>
-                <div className="nav-sidebar__version">v2.0</div>
+                <div className="nav-sidebar__footer-text">© 2026 Library Management System.</div>
+                <div className="nav-sidebar__footer-text">All rights reserved.</div>
             </div>
         </aside>
     );

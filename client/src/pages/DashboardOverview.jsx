@@ -6,11 +6,13 @@ import ReusableDataTable from '../components/ReusableDataTable';
 import StatusBadge from '../components/StatusBadge';
 import './DashboardOverview.css';
 
+// date ko Indian format mein convert karo
 function formatDate(d) {
     if (!d) return '—';
     return new Date(d).toLocaleDateString('en-IN');
 }
 
+// Dashboard page - saara overview yahan dikhta hai
 export default function DashboardOverview() {
     const [stats, setStats] = useState(null);
     const [recentTxns, setRecentTxns] = useState([]);
@@ -21,6 +23,7 @@ export default function DashboardOverview() {
         loadDashboard();
     }, []);
 
+    // stats aur recent transactions dono ek saath load karo
     async function loadDashboard() {
         try {
             setLoading(true);
@@ -37,6 +40,7 @@ export default function DashboardOverview() {
         }
     }
 
+    // jab tak data load ho raha hai tab spinner dikhao
     if (loading || !stats) {
         return (
             <div className="dashboard-loading">
@@ -51,14 +55,14 @@ export default function DashboardOverview() {
             <h1 className="page-title">Dashboard</h1>
 
             <div className="stats-grid">
-                <StatsOverviewCard label="Total Books" value={stats.total_books} icon="📚" color="blue" />
-                <StatsOverviewCard label="Total Copies" value={stats.total_copies} icon="📕" color="blue" />
-                <StatsOverviewCard label="Active Members" value={stats.active_members} icon="👥" color="green" />
-                <StatsOverviewCard label="Active Issues" value={stats.active_issues} icon="📤" color="orange" />
-                <StatsOverviewCard label="Overdue" value={stats.overdue_books} icon="⏰" color="red" />
-                <StatsOverviewCard label="Pending Fines (₹)" value={stats.pending_fines} icon="💰" color="orange" />
-                <StatsOverviewCard label="Categories" value={stats.total_categories} icon="📁" color="purple" />
-                <StatsOverviewCard label="Authors" value={stats.total_authors} icon="✍️" color="green" />
+                <StatsOverviewCard label="Total Books" value={stats.total_books} color="blue" />
+                <StatsOverviewCard label="Total Copies" value={stats.total_copies} color="blue" />
+                <StatsOverviewCard label="Active Members" value={stats.active_members} color="green" />
+                <StatsOverviewCard label="Active Issues" value={stats.active_issues} color="orange" />
+                <StatsOverviewCard label="Overdue" value={stats.overdue_books} color="red" />
+                <StatsOverviewCard label="Pending Fines (₹)" value={stats.pending_fines} color="orange" />
+                <StatsOverviewCard label="Categories" value={stats.total_categories} color="purple" />
+                <StatsOverviewCard label="Authors" value={stats.total_authors} color="green" />
             </div>
 
             <div className="dashboard-section-header">

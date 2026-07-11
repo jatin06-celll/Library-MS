@@ -6,6 +6,7 @@ import StatusBadge from '../components/StatusBadge';
 import FormModal from '../components/FormModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 
+// Books page - saari books yahan manage hoti hain (add, edit, delete, search)
 export default function BookManagement() {
     const [books, setBooks] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
@@ -24,6 +25,7 @@ export default function BookManagement() {
 
     useEffect(() => { loadBooks(); }, []);
 
+    // saari books load karo API se
     async function loadBooks() {
         try {
             const data = await apiService('/api/books');
@@ -31,6 +33,7 @@ export default function BookManagement() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // search karo books mein
     async function handleSearch() {
         if (!searchQuery.trim()) return loadBooks();
         try {
@@ -39,11 +42,13 @@ export default function BookManagement() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // enter press kare toh search ho jaye, field khali kare toh saari books aa jayen
     function handleSearchKeyUp(e) {
         if (e.key === 'Enter') handleSearch();
         if (!e.target.value.trim()) loadBooks();
     }
 
+    // modal kholte waqt authors, categories, publishers bhi fetch karo dropdown ke liye
     async function openModal(book = null) {
         try {
             const [a, c, p] = await Promise.all([
@@ -73,6 +78,7 @@ export default function BookManagement() {
         setModalOpen(true);
     }
 
+    // edit button pe pehle book ki details fetch karo phir modal kholo
     async function handleEditClick(id) {
         try {
             const book = await apiService(`/api/books/${id}`);
@@ -80,6 +86,7 @@ export default function BookManagement() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // book save karo - agar edit mode hai toh PUT nahi toh POST
     async function handleSave(e) {
         e.preventDefault();
         const body = {
@@ -103,6 +110,7 @@ export default function BookManagement() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // book delete karo confirm ke baad
     async function handleDelete() {
         try {
             await apiService(`/api/books/${deleteId}`, 'DELETE');

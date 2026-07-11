@@ -5,6 +5,7 @@ import ReusableDataTable from '../components/ReusableDataTable';
 import FormModal from '../components/FormModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 
+// Publishers page - saare publishers manage karo
 export default function PublisherDirectory() {
     const [publishers, setPublishers] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);

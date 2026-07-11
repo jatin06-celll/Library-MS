@@ -6,11 +6,13 @@ import StatusBadge from '../components/StatusBadge';
 import FormModal from '../components/FormModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 
+// date ko Indian format mein dikhao
 function formatDate(d) {
     if (!d) return '—';
     return new Date(d).toLocaleDateString('en-IN');
 }
 
+// Members page - library ke saare members yahan manage hote hain
 export default function MemberDirectory() {
     const [members, setMembers] = useState([]);
     const [allMembers, setAllMembers] = useState([]);
@@ -26,6 +28,7 @@ export default function MemberDirectory() {
 
     useEffect(() => { loadMembers(); }, []);
 
+    // saare members load karo
     async function loadMembers() {
         try {
             const data = await apiService('/api/members');
@@ -34,6 +37,7 @@ export default function MemberDirectory() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // client side filter - name ya email se search karo
     function handleFilter() {
         const q = searchQuery.toLowerCase();
         const filtered = allMembers.filter(m =>
@@ -47,6 +51,7 @@ export default function MemberDirectory() {
         if (!e.target.value.trim()) setMembers(allMembers);
     }
 
+    // modal kholo - agar member pass kiya toh edit mode mein khulega
     function openModal(member = null) {
         if (member) {
             setEditMember(member);
@@ -62,6 +67,7 @@ export default function MemberDirectory() {
         setModalOpen(true);
     }
 
+    // edit button pe member ki details fetch karke modal kholo
     async function handleEditClick(id) {
         try {
             const member = await apiService(`/api/members/${id}`);
@@ -69,6 +75,7 @@ export default function MemberDirectory() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // member save karo - add ya update
     async function handleSave(e) {
         e.preventDefault();
         const body = { ...form, phone: form.phone || null, address: form.address || null, status: 'active' };
@@ -85,6 +92,7 @@ export default function MemberDirectory() {
         } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // member delete karo
     async function handleDelete() {
         try {
             await apiService(`/api/members/${deleteId}`, 'DELETE');

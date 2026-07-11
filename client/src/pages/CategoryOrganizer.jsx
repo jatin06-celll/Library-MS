@@ -5,6 +5,7 @@ import ReusableDataTable from '../components/ReusableDataTable';
 import FormModal from '../components/FormModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 
+// Categories page - book categories manage karo yahan
 export default function CategoryOrganizer() {
     const [categories, setCategories] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);

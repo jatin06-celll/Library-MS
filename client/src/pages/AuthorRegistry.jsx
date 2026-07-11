@@ -5,6 +5,7 @@ import ReusableDataTable from '../components/ReusableDataTable';
 import FormModal from '../components/FormModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 
+// Authors page - saare authors yahan add, edit, delete hote hain
 export default function AuthorRegistry() {
     const [authors, setAuthors] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
