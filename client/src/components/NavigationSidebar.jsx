@@ -11,17 +11,15 @@ const navItems = [
     { key: 'categories', label: 'Categories' },
     { key: 'publishers', label: 'Publishers' },
     { key: 'fines', label: 'Fines' },
-    { key: 'ai', label: 'AI Assistant' },
 ];
 
 // Navigation Sidebar component - left side mein dikhta hai
-export default function NavigationSidebar({ activeSection, onNavigate }) {
+export default function NavigationSidebar({ activeSection, onNavigate, isOpen, onToggle }) {
     const [hoveredItem, setHoveredItem] = useState(null);
 
     return (
-        <aside className="nav-sidebar">
-            <div className="nav-sidebar__brand">
-                <span className="nav-sidebar__logo">🏛️</span>
+        <aside className={`nav-sidebar ${!isOpen ? 'collapsed' : ''}`}>
+            <div className="nav-sidebar__brand" onClick={onToggle} style={{cursor: 'pointer'}}>
                 <span className="nav-sidebar__title">LMS</span>
             </div>
             <nav className="nav-sidebar__menu">

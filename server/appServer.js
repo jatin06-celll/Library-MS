@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 const aiRoutes = require('./routes/aiRoutes');
 
@@ -47,15 +48,9 @@ app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', message: 'LBM API is running' });
 });
 
-// root route - browser mein localhost:5000 kholne pe yeh dikhega
-app.get('/', (req, res) => {
-    res.send(`
-        <div style="font-family: system-ui, sans-serif; text-align: center; padding: 50px; background: #0a0a12; color: #f1f5f9; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-            <h1 style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 3rem; margin-bottom: 10px;">Library Management System API</h1>
-            <p style="color: #94a3b8; font-size: 1.2rem; margin-bottom: 30px;">The backend API server is running successfully on port 5000.</p>
-            <a href="http://localhost:5173" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); transition: transform 0.2s;">Go to Frontend (http://localhost:5173)</a>
-        </div>
-    `);
+// fallback route - agar koi aur route match na ho toh React app serve karo
+app.use((req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // server start ho raha hai yahan pe
